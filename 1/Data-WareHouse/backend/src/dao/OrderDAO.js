@@ -4,9 +4,15 @@ class OrderDAO {
     static async listAll() {
         const pool = await connectDB();
         const result = await pool.query(`
-            SELECT id, order_code, type, status, created_at 
-            FROM Orders 
-            ORDER BY created_at DESC
+            SELECT o.id, o.order_code, o.type, o.status, o.created_at, o.customer_id,
+                   o.payment_method, o.payment_status, o.subtotal, o.shipping_fee,
+                   o.total_amount, o.shipping_method, o.shipping_status,
+                   o.delivery_address, o.tracking_code, o.payment_note,
+                   o.return_reason, o.returned_at,
+                   c.name AS customer_name
+            FROM Orders o
+            LEFT JOIN Customers c ON c.id = o.customer_id
+            ORDER BY o.created_at DESC
         `);
         return result.recordset;
     }
@@ -16,9 +22,15 @@ class OrderDAO {
         const result = await pool.request()
             .input('Id', sql.Int, id)
             .query(`
-                SELECT id, order_code, type, status, created_at 
-                FROM Orders 
-                WHERE id = @Id
+                SELECT o.id, o.order_code, o.type, o.status, o.created_at, o.customer_id,
+                       o.payment_method, o.payment_status, o.subtotal, o.shipping_fee,
+                       o.total_amount, o.shipping_method, o.shipping_status,
+                       o.delivery_address, o.tracking_code, o.payment_note,
+                   o.return_reason, o.returned_at,
+                       c.name AS customer_name
+                FROM Orders o
+                LEFT JOIN Customers c ON c.id = o.customer_id
+                WHERE o.id = @Id
             `);
         return result.recordset[0] || null;
     }
@@ -36,21 +48,40 @@ class OrderDAO {
         return result.recordset;
     }
 
-    static async create(orderCode, type, status, lines) {
+    static async create(orderCode, type, status, lines, customerId = null, fulfillment = {}) {
         const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
         try {
             await transaction.begin();
             
             const req = new sql.Request(transaction);
-            const orderResult = await req
-                .input('Code', sql.VarChar, orderCode)
-                .input('Type', sql.VarChar, type)
-                .input('Status', sql.VarChar, status)
-                .query(`
-                    INSERT INTO Orders (order_code, type, status, created_at) 
+            req.input('Code', sql.VarChar, orderCode);
+            req.input('Type', sql.VarChar, type);
+            req.input('Status', sql.VarChar, status);
+            req.input('CustomerId', sql.Int, customerId || null);
+            req.input('PaymentMethod', sql.VarChar, fulfillment.paymentMethod || null);
+            req.input('PaymentStatus', sql.VarChar, fulfillment.paymentStatus || 'UNPAID');
+            req.input('Subtotal', sql.Decimal(18, 2), fulfillment.subtotal ?? null);
+            req.input('ShippingFee', sql.Decimal(18, 2), fulfillment.shippingFee ?? null);
+            req.input('TotalAmount', sql.Decimal(18, 2), fulfillment.totalAmount ?? null);
+            req.input('ShippingMethod', sql.VarChar, fulfillment.shippingMethod || null);
+            req.input('ShippingStatus', sql.VarChar, fulfillment.shippingStatus || 'PENDING');
+            req.input('DeliveryAddress', sql.NVarChar, fulfillment.deliveryAddress || null);
+            req.input('TrackingCode', sql.NVarChar, fulfillment.trackingCode || null);
+            req.input('PaymentNote', sql.NVarChar, fulfillment.paymentNote || null);
+
+            const orderResult = await req.query(`
+                    INSERT INTO Orders (
+                        order_code, type, status, customer_id, created_at,
+                        payment_method, payment_status, subtotal, shipping_fee, total_amount,
+                        shipping_method, shipping_status, delivery_address, tracking_code, payment_note
+                    ) 
                     OUTPUT INSERTED.id 
-                    VALUES (@Code, @Type, @Status, GETDATE())
+                    VALUES (
+                        @Code, @Type, @Status, @CustomerId, GETDATE(),
+                        @PaymentMethod, @PaymentStatus, @Subtotal, @ShippingFee, @TotalAmount,
+                        @ShippingMethod, @ShippingStatus, @DeliveryAddress, @TrackingCode, @PaymentNote
+                    )
                 `);
             const orderId = orderResult.recordset[0].id;
 
@@ -83,6 +114,48 @@ class OrderDAO {
                 SET status = @Status 
                 WHERE id = @Id
             `);
+        return result.rowsAffected[0] > 0;
+    }
+
+    static async updateFulfillment(id, fields) {
+        const pool = await connectDB();
+        const sets = [];
+        const request = pool.request().input('Id', sql.Int, id);
+
+        if (fields.paymentStatus != null) {
+            request.input('PaymentStatus', sql.VarChar, fields.paymentStatus);
+            sets.push('payment_status = @PaymentStatus');
+        }
+        if (fields.shippingStatus != null) {
+            request.input('ShippingStatus', sql.VarChar, fields.shippingStatus);
+            sets.push('shipping_status = @ShippingStatus');
+        }
+        if (fields.trackingCode !== undefined) {
+            request.input('TrackingCode', sql.NVarChar, fields.trackingCode || null);
+            sets.push('tracking_code = @TrackingCode');
+        }
+        if (fields.paymentNote !== undefined) {
+            request.input('PaymentNote', sql.NVarChar, fields.paymentNote || null);
+            sets.push('payment_note = @PaymentNote');
+        }
+        if (fields.deliveryAddress !== undefined) {
+            request.input('DeliveryAddress', sql.NVarChar, fields.deliveryAddress || null);
+            sets.push('delivery_address = @DeliveryAddress');
+        }
+        if (fields.returnReason !== undefined) {
+            request.input('ReturnReason', sql.NVarChar, fields.returnReason || null);
+            sets.push('return_reason = @ReturnReason');
+        }
+        if (fields.returnedAt !== undefined) {
+            request.input('ReturnedAt', sql.DateTime2, fields.returnedAt || null);
+            sets.push('returned_at = @ReturnedAt');
+        }
+
+        if (sets.length === 0) return false;
+
+        const result = await request.query(`
+            UPDATE Orders SET ${sets.join(', ')} WHERE id = @Id
+        `);
         return result.rowsAffected[0] > 0;
     }
 }

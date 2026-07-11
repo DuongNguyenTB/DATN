@@ -7,11 +7,13 @@ import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Products from '@/pages/Products';
 import Suppliers from '@/pages/Suppliers';
+import Customers from '@/pages/Customers';
 import Inbound from '@/pages/Inbound';
 import Outbound from '@/pages/Outbound';
 import Audit from '@/pages/Audit';
 import Analytics from '@/pages/Analytics';
 import Orders from '@/pages/Orders';
+import Invoices from '@/pages/Invoices';
 
 function ProtectedRoute({ children }) {
   const { token } = useAuth();
@@ -38,9 +40,11 @@ function AppRoutes() {
         <Route index element={<Dashboard />} />
         <Route path="products" element={<Products />} />
         <Route path="suppliers" element={<Suppliers />} />
+        <Route path="customers" element={<Customers />} />
         <Route path="inbound" element={<Inbound />} />
         <Route path="outbound" element={<Outbound />} />
         <Route path="orders" element={<Orders />} />
+        <Route path="invoices" element={<Invoices />} />
         <Route path="audit" element={<Audit />} />
         <Route path="analytics" element={<Analytics />} />
       </Route>

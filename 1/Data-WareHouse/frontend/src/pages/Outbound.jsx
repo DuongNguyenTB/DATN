@@ -30,7 +30,15 @@ export default function Outbound() {
   const [suggestLoading, setSuggestLoading] = useState(false);
 
   // Gửi yêu cầu
-  const [reqForm, setReqForm] = useState({ sku: '', binCode: '', quantity: '', reason: '' });
+  const [reqForm, setReqForm] = useState({
+    sku: '',
+    binCode: '',
+    quantity: '',
+    reason: '',
+    customerId: '',
+    deliveryAddress: '',
+  });
+  const [customers, setCustomers] = useState([]);
   const [reqLoading, setReqLoading] = useState(false);
 
   // Yêu cầu của tôi
@@ -83,6 +91,12 @@ export default function Outbound() {
   }, [loadMyRequests]);
 
   useEffect(() => {
+    api.getCustomers()
+      .then((res) => setCustomers(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setCustomers([]));
+  }, []);
+
+  useEffect(() => {
     if (activeTab === 'approvals' && canApprove) loadPending();
   }, [activeTab, canApprove, loadPending]);
 
@@ -107,6 +121,15 @@ export default function Outbound() {
     setConfirmForm((f) => ({ ...f, sku: suggestSku, binCode: bin }));
   };
 
+  const handleCustomerChange = (customerId) => {
+    const customer = customers.find((c) => String(c.CustomerID) === String(customerId));
+    setReqForm((f) => ({
+      ...f,
+      customerId,
+      deliveryAddress: customer?.Address || f.deliveryAddress,
+    }));
+  };
+
   const submitRequest = async (e) => {
     e.preventDefault();
     setReqLoading(true);
@@ -116,9 +139,11 @@ export default function Outbound() {
         binCode: reqForm.binCode.trim(),
         quantity: Number(reqForm.quantity),
         reason: reqForm.reason || undefined,
+        customerId: reqForm.customerId ? Number(reqForm.customerId) : undefined,
+        deliveryAddress: reqForm.deliveryAddress.trim() || undefined,
       });
       addToast('Đã gửi yêu cầu — chờ quản lý duyệt.', 'success');
-      setReqForm({ sku: '', binCode: '', quantity: '', reason: '' });
+      setReqForm({ sku: '', binCode: '', quantity: '', reason: '', customerId: '', deliveryAddress: '' });
       loadMyRequests();
     } catch (err) {
       addToast(err.message || 'Gửi yêu cầu thất bại', 'error');
@@ -336,6 +361,37 @@ export default function Outbound() {
                 />
               </div>
               <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Khách hàng</label>
+                <select
+                  className="input-field"
+                  value={reqForm.customerId}
+                  onChange={(e) => handleCustomerChange(e.target.value)}
+                >
+                  <option value="">-- Chọn khách hàng --</option>
+                  {customers.map((c) => (
+                    <option key={c.CustomerID} value={c.CustomerID}>
+                      {c.CustomerName}
+                    </option>
+                  ))}
+                </select>
+                {customers.length === 0 && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Chưa có khách hàng. Thêm tại trang{' '}
+                    <a href="/customers" className="text-blue-600 hover:underline">Khách hàng</a>.
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Địa chỉ giao hàng</label>
+                <input
+                  type="text"
+                  value={reqForm.deliveryAddress}
+                  onChange={(e) => setReqForm({ ...reqForm, deliveryAddress: e.target.value })}
+                  className="input-field"
+                  placeholder="Nhập địa chỉ giao hàng"
+                />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Lý do</label>
                 <input
                   type="text"
@@ -374,6 +430,8 @@ export default function Outbound() {
                     <th className="text-left px-3 py-2">SKU</th>
                     <th className="text-left px-3 py-2">Bin</th>
                     <th className="text-left px-3 py-2">SL</th>
+                    <th className="text-left px-3 py-2">Khách hàng</th>
+                    <th className="text-left px-3 py-2">Địa chỉ</th>
                     <th className="text-left px-3 py-2">Trạng thái</th>
                     <th className="text-left px-3 py-2">Thao tác</th>
                   </tr>
@@ -385,6 +443,10 @@ export default function Outbound() {
                       <td className="px-3 py-2">{row.sku}</td>
                       <td className="px-3 py-2 font-mono">{row.bin_code}</td>
                       <td className="px-3 py-2">{row.quantity}</td>
+                      <td className="px-3 py-2">{row.customer_name || '-'}</td>
+                      <td className="px-3 py-2 max-w-[180px] truncate" title={row.delivery_address || ''}>
+                        {row.delivery_address || '-'}
+                      </td>
                       <td className="px-3 py-2">
                         <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusBadge(row.status)}`}>
                           {row.status}
@@ -557,6 +619,13 @@ export default function Outbound() {
                       <div className="col-span-2 md:col-span-4">
                         <span className="text-gray-500">Lý do: </span>
                         {row.reason}
+                      </div>
+                    )}
+                    {(row.customer_name || row.delivery_address) && (
+                      <div className="col-span-2 md:col-span-4">
+                        <span className="text-gray-500">Giao cho: </span>
+                        {row.customer_name || '—'}
+                        {row.delivery_address ? ` — ${row.delivery_address}` : ''}
                       </div>
                     )}
                   </div>

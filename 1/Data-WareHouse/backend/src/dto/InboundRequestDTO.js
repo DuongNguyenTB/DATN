@@ -5,6 +5,8 @@ class InboundRequestDTO {
         this.quantity = parseInt(data.quantity, 10);
         this.batchNo = data.batchNo || 'N/A';
         this.expiryDate = data.expiryDate || null;
+        const sid = data.supplierId != null && data.supplierId !== '' ? parseInt(data.supplierId, 10) : null;
+        this.supplierId = Number.isNaN(sid) ? null : sid;
     }
 
     // Hàm kiểm tra tính hợp lệ cơ bản

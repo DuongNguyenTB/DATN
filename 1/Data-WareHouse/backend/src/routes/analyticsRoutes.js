@@ -8,5 +8,6 @@ const authorizeRoles = require('../middlewares/roleMiddleware');
 router.get('/forecast/:sku', authenticateUser, authorizeRoles('MANAGER', 'ADMIN'), AnalyticsController.runDemandForecast);
 router.get('/summary', authenticateUser, authorizeRoles('MANAGER', 'ADMIN'), AnalyticsController.getDashboardSummary);
 router.get('/low-stock', authenticateUser, authorizeRoles('MANAGER', 'ADMIN'), AnalyticsController.getLowStockList);
+router.get('/dashboard-charts', authenticateUser, authorizeRoles('MANAGER', 'ADMIN'), AnalyticsController.getDashboardCharts);
 
 module.exports = router;

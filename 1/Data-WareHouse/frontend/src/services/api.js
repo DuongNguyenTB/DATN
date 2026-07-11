@@ -57,6 +57,14 @@ class ApiService {
     return this._request('POST', '/suppliers', supplier);
   }
 
+  // Customers
+  getCustomers() {
+    return this._request('GET', '/customers');
+  }
+  createCustomer(customer) {
+    return this._request('POST', '/customers', customer);
+  }
+
   // Inventory
   processInbound(data) {
     return this._request('POST', '/inventory/inbound', data);
@@ -126,6 +134,36 @@ class ApiService {
     return this._request('GET', `/analytics/low-stock${q}`);
   }
 
+  getDashboardCharts() {
+    return this._request('GET', '/analytics/dashboard-charts');
+  }
+
+  bulkInbound(items, supplierId) {
+    const body = { items };
+    if (supplierId != null) body.supplierId = supplierId;
+    return this._request('POST', '/inventory/inbound/bulk', body);
+  }
+
+  // Invoices
+  getInboundInvoices(params = {}) {
+    return this._request('GET', `/invoices/inbound${this._buildQuery(params)}`);
+  }
+  getOutboundInvoices(params = {}) {
+    return this._request('GET', `/invoices/outbound${this._buildQuery(params)}`);
+  }
+  getInvoiceDetail(id) {
+    return this._request('GET', `/invoices/${encodeURIComponent(id)}`);
+  }
+
+  _buildQuery(params) {
+    const q = new URLSearchParams();
+    if (params.fromDate) q.set('fromDate', params.fromDate);
+    if (params.toDate) q.set('toDate', params.toDate);
+    if (params.search?.trim()) q.set('search', params.search.trim());
+    const s = q.toString();
+    return s ? `?${s}` : '';
+  }
+
   // Orders
   getOrders() {
     return this._request('GET', '/orders');
@@ -138,6 +176,9 @@ class ApiService {
   }
   allocateOrder(id) {
     return this._request('POST', `/orders/${encodeURIComponent(id)}/allocate`, {});
+  }
+  updateOrderFulfillment(id, data) {
+    return this._request('PATCH', `/orders/${encodeURIComponent(id)}/fulfillment`, data);
   }
 }
 

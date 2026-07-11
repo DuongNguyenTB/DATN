@@ -1,6 +1,7 @@
 const SalesDAO = require('../dao/SalesDAO');
 const ProductDAO = require('../dao/ProductDAO'); 
 const ForecastService = require('../services/ForecastService');
+const DashboardAnalyticsService = require('../services/DashboardAnalyticsService');
 const { connectDB } = require('../config/dbConfig'); // ĐÃ BỔ SUNG IMPORT
 const { successResponse } = require('../utils/apiResponse'); // SỬ DỤNG UTILS
 
@@ -110,6 +111,16 @@ class AnalyticsController {
                 `);
 
             return successResponse(res, 200, 'Tải danh sách tồn kho thấp thành công', result.recordset || []);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // 4. API: Biểu đồ Dashboard + phân tích tự động
+    static async getDashboardCharts(req, res, next) {
+        try {
+            const charts = await DashboardAnalyticsService.getAllCharts();
+            return successResponse(res, 200, 'Tải biểu đồ dashboard thành công', charts);
         } catch (error) {
             next(error);
         }

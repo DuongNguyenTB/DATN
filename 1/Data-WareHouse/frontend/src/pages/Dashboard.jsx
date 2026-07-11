@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSocket } from '@/contexts/SocketContext';
 import { useToast } from '@/contexts/ToastContext';
+import DashboardCharts from '@/components/DashboardCharts';
 import api from '@/services/api';
 
 export default function Dashboard() {
@@ -11,6 +12,8 @@ export default function Dashboard() {
   const [summary, setSummary] = useState(null);
   const [lowStock, setLowStock] = useState([]);
   const [lowStockLoading, setLowStockLoading] = useState(false);
+  const [charts, setCharts] = useState(null);
+  const [chartsLoading, setChartsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -19,7 +22,7 @@ export default function Dashboard() {
   }, []);
 
   const loadAll = async () => {
-    await Promise.all([loadSummary(), loadLowStock()]);
+    await Promise.all([loadSummary(), loadLowStock(), loadCharts()]);
   };
 
   const loadSummary = async () => {
@@ -49,6 +52,19 @@ export default function Dashboard() {
       addToast(err.message || 'Không thể tải danh sách tồn kho thấp', 'error');
     } finally {
       setLowStockLoading(false);
+    }
+  };
+
+  const loadCharts = async () => {
+    if (!hasRole('ADMIN', 'MANAGER')) return;
+    setChartsLoading(true);
+    try {
+      const res = await api.getDashboardCharts();
+      setCharts(res.data);
+    } catch (err) {
+      addToast(err.message || 'Không thể tải biểu đồ dashboard', 'error');
+    } finally {
+      setChartsLoading(false);
     }
   };
 
@@ -103,7 +119,7 @@ export default function Dashboard() {
             Xin chào, <span className="font-semibold">{user?.fullName || user?.username}</span>! Chúc bạn làm việc hiệu quả.
           </p>
         </div>
-        <button onClick={loadAll} className="btn-primary text-sm" disabled={loading || lowStockLoading}>
+        <button onClick={loadAll} className="btn-primary text-sm" disabled={loading || lowStockLoading || chartsLoading}>
           ↻ Làm mới
         </button>
       </div>
@@ -131,6 +147,11 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
+      )}
+
+      {/* Dashboard Charts */}
+      {hasRole('ADMIN', 'MANAGER') && (
+        <DashboardCharts charts={charts} loading={chartsLoading} />
       )}
 
       {/* Realtime Alerts */}

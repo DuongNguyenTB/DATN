@@ -20,4 +20,7 @@ router.get('/:id', OrderController.getOrderDetails);
 // POST /api/v1/orders/:id/allocate - Xử lý phân bổ hàng cho đơn hàng
 router.post('/:id/allocate', OrderController.allocateOrder);
 
+// PATCH /api/v1/orders/:id/fulfillment - Cập nhật TT thanh toán & vận chuyển
+router.patch('/:id/fulfillment', OrderController.updateFulfillment);
+
 module.exports = router;

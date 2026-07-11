@@ -58,6 +58,38 @@ class InventoryController {
             next(error); 
         }
     }
+
+    // 3. Nhập kho hàng loạt từ file Excel (JSON array)
+    static async handleBulkInbound(req, res, next) {
+        try {
+            const { items } = req.body;
+            if (!Array.isArray(items) || items.length === 0) {
+                return res.status(400).json({ status: 'error', message: 'Danh sách sản phẩm nhập kho trống' });
+            }
+            if (items.length > 500) {
+                return res.status(400).json({ status: 'error', message: 'Tối đa 500 dòng mỗi lần nhập' });
+            }
+
+            const userId = req.user ? req.user.id : 1;
+            const supplierId = req.body.supplierId != null && req.body.supplierId !== ''
+                ? parseInt(req.body.supplierId, 10)
+                : null;
+            const result = await InventoryDAO.processBulkInbound(items, userId, Number.isNaN(supplierId) ? null : supplierId);
+
+            const io = req.app.get('io');
+            if (io) {
+                io.emit('inventory_updated', {
+                    type: 'BULK_INBOUND',
+                    count: result.success,
+                    message: `Vừa nhập kho hàng loạt ${result.success} dòng sản phẩm`,
+                });
+            }
+
+            return successResponse(res, 200, `Nhập kho thành công ${result.success}/${items.length} dòng`, result);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 module.exports = InventoryController;

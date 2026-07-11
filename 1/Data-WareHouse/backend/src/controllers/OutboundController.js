@@ -1,5 +1,6 @@
 const BatchDAO = require('../dao/BatchDAO');
 const OutboundRequestDAO = require('../dao/OutboundRequestDAO');
+const InvoiceDAO = require('../dao/InvoiceDAO');
 const { sql, connectDB } = require('../config/dbConfig');
 const { isPrivilegedRole } = require('../middlewares/roleMiddleware');
 
@@ -23,7 +24,7 @@ class OutboundController {
     static async createOutboundRequest(req, res, next) {
         try {
             const userId = req.user?.id;
-            const { sku, binCode, quantity, reason } = req.body;
+            const { sku, binCode, quantity, reason, customerId, deliveryAddress } = req.body;
             if (!sku || !binCode || quantity == null) {
                 return res.status(400).json({ status: 'error', message: 'Thiếu SKU, bin hoặc số lượng.' });
             }
@@ -38,6 +39,8 @@ class OutboundController {
                 binCode: String(binCode).trim(),
                 quantity: qty,
                 reason: reason ? String(reason).trim() : null,
+                customerId: customerId ?? null,
+                deliveryAddress: deliveryAddress ? String(deliveryAddress).trim() : null,
             });
 
             const io = req.app.get('io');
@@ -196,6 +199,16 @@ class OutboundController {
 
             await transaction.begin();
 
+            const productLookup = await new sql.Request(transaction)
+                .input('SKU', sql.VarChar, skuTrim)
+                .query('SELECT id FROM Products WHERE sku = @SKU');
+
+            if (!productLookup.recordset.length) {
+                await transaction.rollback();
+                return res.status(400).json({ status: 'error', message: 'SKU không tồn tại.' });
+            }
+            const productId = productLookup.recordset[0].id;
+
             const updateInv = await new sql.Request(transaction)
                 .input('BinCode', sql.VarChar, binTrim)
                 .input('Quantity', sql.Int, qty)
@@ -217,12 +230,20 @@ class OutboundController {
             }
 
             await new sql.Request(transaction)
+                .input('ProductId', sql.Int, productId)
                 .input('BinCodeLog', sql.VarChar, binTrim)
                 .input('QtyLog', sql.Int, qty)
                 .query(`
-                    INSERT INTO StockLogs (bin_code, action_type, quantity_changed)
-                    VALUES (@BinCodeLog, 'OUT', @QtyLog)
+                    INSERT INTO StockLogs (product_id, bin_code, action_type, quantity_changed, created_at)
+                    VALUES (@ProductId, @BinCodeLog, 'OUT', @QtyLog, GETDATE())
                 `);
+
+            const invoice = await InvoiceDAO.createOutboundInvoice(transaction, {
+                userId: userId || 1,
+                sku: skuTrim,
+                binCode: binTrim,
+                quantity: qty,
+            });
 
             if (completedRequestId != null) {
                 const ok = await OutboundRequestDAO.markCompleted(completedRequestId, transaction);
@@ -247,7 +268,11 @@ class OutboundController {
                 }
             }
 
-            res.status(200).json({ status: 'success', message: 'Xuất kho và cập nhật sổ sách thành công!' });
+            res.status(200).json({
+                status: 'success',
+                message: 'Xuất kho và cập nhật sổ sách thành công!',
+                data: { invoiceId: invoice.invoiceId, invoiceCode: invoice.invoiceCode },
+            });
         } catch (error) {
             try {
                 await transaction.rollback();

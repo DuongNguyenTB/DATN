@@ -7,11 +7,13 @@ const path = require('path');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const supplierRoutes = require('./routes/supplierRoutes');
+const customerRoutes = require('./routes/customerRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
 const outboundRoutes = require('./routes/outboundRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const invoiceRoutes = require('./routes/invoiceRoutes');
 
 // Import Middleware bẫy lỗi
 const errorHandler = require('./middlewares/errorMiddleware');
@@ -30,11 +32,13 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/suppliers', supplierRoutes);
+app.use('/api/v1/customers', customerRoutes);
 app.use('/api/v1/inventory', inventoryRoutes);
 app.use('/api/v1/outbound', outboundRoutes);
 app.use('/api/v1/audit', auditRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/orders', orderRoutes);
+app.use('/api/v1/invoices', invoiceRoutes);
 
 // Route kiểm tra sức khỏe hệ thống
 app.get('/api/v1/health', (req, res) => {
