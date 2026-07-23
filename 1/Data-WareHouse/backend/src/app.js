@@ -14,6 +14,7 @@ const auditRoutes = require('./routes/auditRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const invoiceRoutes = require('./routes/invoiceRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 // Import Middleware bẫy lỗi
 const errorHandler = require('./middlewares/errorMiddleware');
@@ -39,6 +40,7 @@ app.use('/api/v1/audit', auditRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/invoices', invoiceRoutes);
+app.use('/api/v1/users', userRoutes);
 
 // Route kiểm tra sức khỏe hệ thống
 app.get('/api/v1/health', (req, res) => {

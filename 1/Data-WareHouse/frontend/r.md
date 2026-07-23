@@ -2,6 +2,5 @@ PS C:\Users\Admin\Downloads\Data-WareHouse-main> Get-Process -Name node -ErrorAc
 
 
 Username	Password	Quyền
-admin	hashed_pw_123	ADMIN (toàn quyền)
-manager	hashed_pw_123	MANAGER
+manager	hashed_pw_123	MANAGER (toàn quyền)
 staff	hashed_pw_123	STAFF

@@ -17,6 +17,7 @@ export default function Suppliers() {
   const [showForm, setShowForm] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [actionId, setActionId] = useState(null);
 
   useEffect(() => {
     loadSuppliers();
@@ -57,6 +58,22 @@ export default function Suppliers() {
       addToast(err.message || 'Lỗi thêm nhà cung cấp', 'error');
     } finally {
       setFormLoading(false);
+    }
+  };
+
+  const handleToggle = async (row) => {
+    const action = row.isActive ? 'ẩn' : 'kích hoạt lại';
+    if (!window.confirm(`Bạn có chắc muốn ${action} nhà cung cấp "${row.SupplierName}"?`)) return;
+
+    setActionId(row.SupplierID);
+    try {
+      const res = await api.toggleSupplierActive(row.SupplierID);
+      addToast(res.message || 'Cập nhật thành công!', 'success');
+      await loadSuppliers();
+    } catch (err) {
+      addToast(err.message || 'Lỗi cập nhật nhà cung cấp', 'error');
+    } finally {
+      setActionId(null);
     }
   };
 
@@ -160,19 +177,43 @@ export default function Suppliers() {
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">SĐT</th>
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">Email</th>
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">Địa chỉ</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Trạng thái</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {suppliers.map((s) => (
-                  <tr key={s.SupplierID} className="hover:bg-gray-50 transition">
+                {suppliers.map((s) => {
+                  const busy = actionId === s.SupplierID;
+                  return (
+                  <tr key={s.SupplierID} className={`hover:bg-gray-50 transition ${!s.isActive ? 'opacity-60 bg-gray-50' : ''}`}>
                     <td className="px-4 py-3 font-mono text-gray-500">{s.SupplierID}</td>
                     <td className="px-4 py-3 font-medium text-gray-800">{s.SupplierName}</td>
                     <td className="px-4 py-3">{s.ContactPerson || '-'}</td>
                     <td className="px-4 py-3">{s.Phone || '-'}</td>
                     <td className="px-4 py-3">{s.Email || '-'}</td>
                     <td className="px-4 py-3 max-w-[200px] truncate">{s.Address || '-'}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${s.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                        {s.isActive ? 'Đang dùng' : 'Đã ẩn'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleToggle(s)}
+                        className={`px-3 py-1.5 text-sm rounded-lg transition disabled:opacity-40 ${
+                          s.isActive
+                            ? 'bg-red-500 text-white hover:bg-red-600'
+                            : 'bg-green-500 text-white hover:bg-green-600'
+                        }`}
+                      >
+                        {s.isActive ? 'Ẩn' : 'Kích hoạt'}
+                      </button>
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

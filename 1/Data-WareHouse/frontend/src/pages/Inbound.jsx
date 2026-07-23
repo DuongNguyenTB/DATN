@@ -113,7 +113,7 @@ export default function Inbound() {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    api.getSuppliers()
+    api.getSuppliers(true)
       .then((res) => setSuppliers(Array.isArray(res.data) ? res.data : []))
       .catch(() => setSuppliers([]));
   }, []);

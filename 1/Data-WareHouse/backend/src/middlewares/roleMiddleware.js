@@ -14,8 +14,7 @@ function requireRoles(...allowed) {
 }
 
 function isPrivilegedRole(role) {
-    const r = (role || '').toUpperCase();
-    return r === 'ADMIN' || r === 'MANAGER';
+    return (role || '').toUpperCase() === 'MANAGER';
 }
 
 /** Alias tên cũ — một số route dùng `const authorizeRoles = require(...)` */

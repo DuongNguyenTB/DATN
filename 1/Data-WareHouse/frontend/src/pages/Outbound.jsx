@@ -8,7 +8,7 @@ export default function Outbound() {
   const { addToast } = useToast();
   const { hasRole } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const canApprove = hasRole('ADMIN', 'MANAGER');
+  const canApprove = hasRole('MANAGER');
 
   const tabFromUrl = searchParams.get('tab') === 'approvals' && canApprove ? 'approvals' : 'request';
   const [activeTab, setActiveTab] = useState(tabFromUrl);
@@ -56,7 +56,7 @@ export default function Outbound() {
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [confirmResult, setConfirmResult] = useState(null);
 
-  // Duyệt (admin)
+  // Duyệt (quản lý)
   const [pendingList, setPendingList] = useState([]);
   const [pendingLoading, setPendingLoading] = useState(false);
   const [rejectNote, setRejectNote] = useState({});
@@ -91,7 +91,7 @@ export default function Outbound() {
   }, [loadMyRequests]);
 
   useEffect(() => {
-    api.getCustomers()
+    api.getCustomers(true)
       .then((res) => setCustomers(Array.isArray(res.data) ? res.data : []))
       .catch(() => setCustomers([]));
   }, []);
@@ -478,7 +478,7 @@ export default function Outbound() {
           <p className="text-sm text-gray-500 mb-4">
             {canApprove ? (
               <>
-                <strong>Admin / Quản lý:</strong> có thể xác nhận trực tiếp (không cần mã yêu cầu). Để trống mã yêu
+                <strong>Quản lý:</strong> có thể xác nhận trực tiếp (không cần mã yêu cầu). Để trống mã yêu
                 cầu nếu xuất không qua quy trình duyệt.
               </>
             ) : (

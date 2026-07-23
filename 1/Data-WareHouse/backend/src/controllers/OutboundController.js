@@ -64,7 +64,7 @@ class OutboundController {
         }
     }
 
-    /** Admin / Quản lý: danh sách theo trạng thái (mặc định PENDING) */
+    /** Quản lý: danh sách theo trạng thái (mặc định PENDING) */
     static async listOutboundRequests(req, res, next) {
         try {
             const status = (req.query.status || 'PENDING').toUpperCase();
@@ -123,7 +123,7 @@ class OutboundController {
 
     /**
      * Trừ tồn + log.
-     * - ADMIN/MANAGER: có thể xuất trực tiếp (không cần requestId).
+     * - MANAGER: có thể xuất trực tiếp (không cần requestId).
      * - Nhân viên khác: bắt buộc requestId trỏ tới yêu cầu APPROVED của chính mình, khớp SKU/bin/SL.
      */
     static async processOutbound(req, res, next) {

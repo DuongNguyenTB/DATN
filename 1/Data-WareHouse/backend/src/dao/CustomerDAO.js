@@ -1,8 +1,9 @@
 const { sql, connectDB } = require('../config/dbConfig');
 
 class CustomerDAO {
-    static async getAll() {
+    static async getAll({ activeOnly = false } = {}) {
         const pool = await connectDB();
+        const where = activeOnly ? 'WHERE ISNULL(is_active, 1) = 1' : '';
         const result = await pool.request().query(`
             SELECT
                 id AS CustomerID,
@@ -11,8 +12,10 @@ class CustomerDAO {
                 phone AS Phone,
                 email AS Email,
                 address AS Address,
-                created_at AS CreatedAt
+                created_at AS CreatedAt,
+                ISNULL(is_active, 1) AS is_active
             FROM Customers
+            ${where}
             ORDER BY name ASC
         `);
         return result.recordset;
@@ -23,7 +26,8 @@ class CustomerDAO {
         const result = await pool.request()
             .input('Id', sql.Int, id)
             .query(`
-                SELECT id AS CustomerID, name AS CustomerName
+                SELECT id AS CustomerID, name AS CustomerName,
+                       ISNULL(is_active, 1) AS is_active
                 FROM Customers WHERE id = @Id
             `);
         return result.recordset[0] || null;
@@ -38,9 +42,22 @@ class CustomerDAO {
             .input('Email', sql.VarChar, data.Email || null)
             .input('Address', sql.NVarChar, data.Address || null)
             .query(`
-                INSERT INTO Customers (name, contact_name, phone, email, address)
-                VALUES (@Name, @ContactName, @Phone, @Email, @Address)
+                INSERT INTO Customers (name, contact_name, phone, email, address, is_active)
+                VALUES (@Name, @ContactName, @Phone, @Email, @Address, 1)
             `);
+    }
+
+    static async setActive(id, isActive) {
+        const pool = await connectDB();
+        const result = await pool.request()
+            .input('Id', sql.Int, id)
+            .input('IsActive', sql.Bit, isActive ? 1 : 0)
+            .query(`
+                UPDATE Customers SET is_active = @IsActive
+                WHERE id = @Id;
+                SELECT @@ROWCOUNT AS affected;
+            `);
+        return result.recordset[0]?.affected > 0;
     }
 }
 

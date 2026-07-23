@@ -122,11 +122,11 @@ export default function Audit() {
       </div>
 
       {/* Adjustment */}
-      {hasRole('ADMIN', 'MANAGER') && (
+      {hasRole('MANAGER') && (
         <div className="card border-2 border-yellow-200">
           <h2 className="font-semibold text-gray-700 mb-4">🔧 Điều chỉnh tồn kho</h2>
           <p className="text-sm text-gray-500 mb-4">
-            Chỉ dành cho MANAGER / ADMIN. Dùng khi kiểm kho phát hiện chênh lệch.
+            Chỉ dành cho MANAGER. Dùng khi kiểm kho phát hiện chênh lệch.
           </p>
           <form onSubmit={handleAdjust} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>

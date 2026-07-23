@@ -11,12 +11,12 @@ router.get('/suggest/:sku', authenticateUser, OutboundController.getPickingSugge
 router.post('/request', authenticateUser, OutboundController.createOutboundRequest);
 router.get('/my-requests', authenticateUser, OutboundController.listMyOutboundRequests);
 
-// Duyệt / từ chối (Admin, Quản lý)
-router.get('/requests', authenticateUser, requireRoles('ADMIN', 'MANAGER'), OutboundController.listOutboundRequests);
-router.post('/requests/:id/approve', authenticateUser, requireRoles('ADMIN', 'MANAGER'), OutboundController.approveOutboundRequest);
-router.post('/requests/:id/reject', authenticateUser, requireRoles('ADMIN', 'MANAGER'), OutboundController.rejectOutboundRequest);
+// Duyệt / từ chối (Quản lý)
+router.get('/requests', authenticateUser, requireRoles('MANAGER'), OutboundController.listOutboundRequests);
+router.post('/requests/:id/approve', authenticateUser, requireRoles('MANAGER'), OutboundController.approveOutboundRequest);
+router.post('/requests/:id/reject', authenticateUser, requireRoles('MANAGER'), OutboundController.rejectOutboundRequest);
 
-// Xác nhận trừ tồn (nhân viên: cần yêu cầu đã duyệt; Admin/Quản lý: xuất trực tiếp)
+// Xác nhận trừ tồn (nhân viên: cần yêu cầu đã duyệt; Quản lý: xuất trực tiếp)
 router.post('/confirm', authenticateUser, OutboundController.processOutbound);
 
 module.exports = router;

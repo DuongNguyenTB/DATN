@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSocket } from '@/contexts/SocketContext';
 
@@ -93,6 +93,16 @@ const NAV_ITEMS = [
       </svg>
     ),
   },
+  {
+    to: '/users',
+    label: 'Tài khoản',
+    managerOnly: true,
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    ),
+  },
 ];
 
 const TITLES = {
@@ -106,10 +116,12 @@ const TITLES = {
   '/invoices': 'Quản lý Hoá đơn',
   '/audit': 'Kiểm kê & Cân đối',
   '/analytics': 'Phân tích & Dự báo',
+  '/users': 'Quản lý Tài khoản',
+  '/change-password': 'Đổi mật khẩu',
 };
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, hasRole } = useAuth();
   const { connected } = useSocket();
   const navigate = useNavigate();
 
@@ -120,6 +132,8 @@ export default function Layout() {
     logout();
     navigate('/login');
   };
+
+  const navItems = NAV_ITEMS.filter((item) => !item.managerOnly || hasRole('MANAGER'));
 
   return (
     <div className="min-h-screen flex bg-gray-100">
@@ -140,7 +154,7 @@ export default function Layout() {
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -168,6 +182,12 @@ export default function Layout() {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{user?.fullName || 'User'}</p>
               <p className="text-xs text-gray-400">{user?.role || 'STAFF'}</p>
+              <Link
+                to="/change-password"
+                className="text-xs text-blue-400 hover:text-blue-300 transition"
+              >
+                Đổi mật khẩu
+              </Link>
             </div>
             <button
               onClick={handleLogout}

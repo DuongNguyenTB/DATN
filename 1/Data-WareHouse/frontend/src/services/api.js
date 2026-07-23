@@ -35,6 +35,14 @@ class ApiService {
     return this._request('POST', '/auth/login', { username, password });
   }
 
+  changePassword(currentPassword, newPassword, confirmPassword) {
+    return this._request('POST', '/auth/change-password', {
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+  }
+
   // Products
   getProductByBarcode(barcode) {
     return this._request('GET', `/products/barcode/${encodeURIComponent(barcode)}`);
@@ -50,19 +58,27 @@ class ApiService {
   }
 
   // Suppliers
-  getSuppliers() {
-    return this._request('GET', '/suppliers');
+  getSuppliers(activeOnly = false) {
+    const q = activeOnly ? '?activeOnly=1' : '';
+    return this._request('GET', `/suppliers${q}`);
   }
   createSupplier(supplier) {
     return this._request('POST', '/suppliers', supplier);
   }
+  toggleSupplierActive(id) {
+    return this._request('PATCH', `/suppliers/${encodeURIComponent(id)}/toggle-active`, {});
+  }
 
   // Customers
-  getCustomers() {
-    return this._request('GET', '/customers');
+  getCustomers(activeOnly = false) {
+    const q = activeOnly ? '?activeOnly=1' : '';
+    return this._request('GET', `/customers${q}`);
   }
   createCustomer(customer) {
     return this._request('POST', '/customers', customer);
+  }
+  toggleCustomerActive(id) {
+    return this._request('PATCH', `/customers/${encodeURIComponent(id)}/toggle-active`, {});
   }
 
   // Inventory
@@ -179,6 +195,20 @@ class ApiService {
   }
   updateOrderFulfillment(id, data) {
     return this._request('PATCH', `/orders/${encodeURIComponent(id)}/fulfillment`, data);
+  }
+
+  // Users (MANAGER)
+  getUsers() {
+    return this._request('GET', '/users');
+  }
+  createUser(data) {
+    return this._request('POST', '/users', data);
+  }
+  toggleUserActive(id) {
+    return this._request('PATCH', `/users/${encodeURIComponent(id)}/toggle-active`, {});
+  }
+  resetUserPassword(id) {
+    return this._request('POST', `/users/${encodeURIComponent(id)}/reset-password`, {});
   }
 }
 

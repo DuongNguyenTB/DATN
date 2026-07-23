@@ -17,6 +17,7 @@ export default function Customers() {
   const [showForm, setShowForm] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [actionId, setActionId] = useState(null);
 
   useEffect(() => {
     loadCustomers();
@@ -57,6 +58,22 @@ export default function Customers() {
       addToast(err.message || 'Lỗi thêm khách hàng', 'error');
     } finally {
       setFormLoading(false);
+    }
+  };
+
+  const handleToggle = async (row) => {
+    const action = row.isActive ? 'ẩn' : 'kích hoạt lại';
+    if (!window.confirm(`Bạn có chắc muốn ${action} khách hàng "${row.CustomerName}"?`)) return;
+
+    setActionId(row.CustomerID);
+    try {
+      const res = await api.toggleCustomerActive(row.CustomerID);
+      addToast(res.message || 'Cập nhật thành công!', 'success');
+      await loadCustomers();
+    } catch (err) {
+      addToast(err.message || 'Lỗi cập nhật khách hàng', 'error');
+    } finally {
+      setActionId(null);
     }
   };
 
@@ -158,19 +175,43 @@ export default function Customers() {
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">SĐT</th>
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">Email</th>
                   <th className="text-left px-4 py-3 font-semibold text-gray-600">Địa chỉ</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Trạng thái</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {customers.map((c) => (
-                  <tr key={c.CustomerID} className="hover:bg-gray-50 transition">
+                {customers.map((c) => {
+                  const busy = actionId === c.CustomerID;
+                  return (
+                  <tr key={c.CustomerID} className={`hover:bg-gray-50 transition ${!c.isActive ? 'opacity-60 bg-gray-50' : ''}`}>
                     <td className="px-4 py-3 font-mono text-gray-500">{c.CustomerID}</td>
                     <td className="px-4 py-3 font-medium text-gray-800">{c.CustomerName}</td>
                     <td className="px-4 py-3">{c.ContactPerson || '-'}</td>
                     <td className="px-4 py-3">{c.Phone || '-'}</td>
                     <td className="px-4 py-3">{c.Email || '-'}</td>
                     <td className="px-4 py-3 max-w-[200px] truncate">{c.Address || '-'}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${c.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                        {c.isActive ? 'Đang dùng' : 'Đã ẩn'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleToggle(c)}
+                        className={`px-3 py-1.5 text-sm rounded-lg transition disabled:opacity-40 ${
+                          c.isActive
+                            ? 'bg-red-500 text-white hover:bg-red-600'
+                            : 'bg-green-500 text-white hover:bg-green-600'
+                        }`}
+                      >
+                        {c.isActive ? 'Ẩn' : 'Kích hoạt'}
+                      </button>
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

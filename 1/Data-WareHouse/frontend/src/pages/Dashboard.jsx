@@ -43,7 +43,7 @@ export default function Dashboard() {
   };
 
   const loadLowStock = async () => {
-    if (!hasRole('ADMIN', 'MANAGER')) return;
+    if (!hasRole('MANAGER')) return;
     setLowStockLoading(true);
     try {
       const res = await api.getLowStockList(10);
@@ -56,7 +56,7 @@ export default function Dashboard() {
   };
 
   const loadCharts = async () => {
-    if (!hasRole('ADMIN', 'MANAGER')) return;
+    if (!hasRole('MANAGER')) return;
     setChartsLoading(true);
     try {
       const res = await api.getDashboardCharts();
@@ -150,7 +150,7 @@ export default function Dashboard() {
       )}
 
       {/* Dashboard Charts */}
-      {hasRole('ADMIN', 'MANAGER') && (
+      {hasRole('MANAGER') && (
         <DashboardCharts charts={charts} loading={chartsLoading} />
       )}
 
@@ -188,7 +188,7 @@ export default function Dashboard() {
       </div>
 
       {/* Low stock list */}
-      {hasRole('ADMIN', 'MANAGER') && (
+      {hasRole('MANAGER') && (
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">⚠️ Danh sách tồn kho thấp (theo ROP)</h2>

@@ -7,7 +7,7 @@ const authorizeRoles = require('../middlewares/roleMiddleware');
 // STAFF quét mã kiểm kê
 router.get('/bin/:binCode', authenticateUser, AuditController.getBinInventory);
 
-// CHỈ MANAGER VÀ ADMIN MỚI ĐƯỢC PHÊ DUYỆT CÂN ĐỐI KHO
-router.post('/adjust', authenticateUser, authorizeRoles('MANAGER', 'ADMIN'), AuditController.processInventoryAdjustment);
+// CHỈ MANAGER MỚI ĐƯỢC PHÊ DUYỆT CÂN ĐỐI KHO
+router.post('/adjust', authenticateUser, authorizeRoles('MANAGER'), AuditController.processInventoryAdjustment);
 
 module.exports = router;

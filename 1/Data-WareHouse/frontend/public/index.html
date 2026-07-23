@@ -726,8 +726,8 @@
         const role = currentUser?.role;
         const addProductSection = document.getElementById('addProductSection');
         const adjustSection = document.getElementById('adjustSection');
-        if (addProductSection) addProductSection.style.display = (role === 'ADMIN' || role === 'MANAGER') ? '' : 'none';
-        if (adjustSection) adjustSection.style.display = (role === 'ADMIN' || role === 'MANAGER') ? '' : 'none';
+        if (addProductSection) addProductSection.style.display = role === 'MANAGER' ? '' : 'none';
+        if (adjustSection) adjustSection.style.display = role === 'MANAGER' ? '' : 'none';
 
         initSocket();
         navigateTo('dashboard');
@@ -832,10 +832,8 @@
             
             const role = currentUser?.role;
             let actions = '';
-            if (role === 'ADMIN' || role === 'MANAGER') {
+            if (role === 'MANAGER') {
                 actions += `<button onclick="openEditProduct()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-600 transition">Sửa</button>`;
-            }
-            if (role === 'ADMIN') {
                 actions += `<button onclick="deleteProduct(${p.id})" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition">Xóa</button>`;
             }
             document.getElementById('productActions').innerHTML = actions;

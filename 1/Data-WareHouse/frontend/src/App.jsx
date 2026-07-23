@@ -14,6 +14,8 @@ import Audit from '@/pages/Audit';
 import Analytics from '@/pages/Analytics';
 import Orders from '@/pages/Orders';
 import Invoices from '@/pages/Invoices';
+import Users from '@/pages/Users';
+import ChangePassword from '@/pages/ChangePassword';
 
 function ProtectedRoute({ children }) {
   const { token } = useAuth();
@@ -47,6 +49,8 @@ function AppRoutes() {
         <Route path="invoices" element={<Invoices />} />
         <Route path="audit" element={<Audit />} />
         <Route path="analytics" element={<Analytics />} />
+        <Route path="users" element={<Users />} />
+        <Route path="change-password" element={<ChangePassword />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -213,7 +213,7 @@ export default function Products() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-800">Quản lý Sản phẩm</h1>
-        {hasRole('ADMIN', 'MANAGER') && (
+        {hasRole('MANAGER') && (
           <button onClick={openCreate} className="btn-primary">
             + Thêm sản phẩm
           </button>
@@ -245,7 +245,7 @@ export default function Products() {
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">📦 Thông tin sản phẩm</h2>
-            {hasRole('ADMIN', 'MANAGER') && (
+            {hasRole('MANAGER') && (
               <div className="flex gap-2">
                 <button onClick={openEdit} className="px-3 py-1.5 text-sm bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">
                   ✏️ Sửa
@@ -339,7 +339,7 @@ export default function Products() {
                     className="input-field"
                   >
                     <option value="">Chọn nhà cung cấp</option>
-                    {suppliers.map((supplier) => (
+                    {suppliers.filter((s) => s.isActive !== false).map((supplier) => (
                       <option key={supplier.SupplierID} value={supplier.SupplierID}>
                         {supplier.SupplierName}
                       </option>

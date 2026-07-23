@@ -35,9 +35,9 @@ export default function Analytics() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-800">Phân tích & Dự báo</h1>
 
-      {!hasRole('ADMIN', 'MANAGER') ? (
+      {!hasRole('MANAGER') ? (
         <div className="card bg-yellow-50 border-yellow-200 text-yellow-700 text-center py-8">
-          Chỉ MANAGER / ADMIN mới có quyền truy cập trang này.
+          Chỉ MANAGER mới có quyền truy cập trang này.
         </div>
       ) : (
         <>

@@ -118,7 +118,7 @@ function ShippingTimeline({ status }) {
 
 export default function Orders() {
   const { addToast } = useToast();
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -142,7 +142,7 @@ export default function Orders() {
 
   const loadCustomers = async () => {
     try {
-      const res = await api.getCustomers();
+      const res = await api.getCustomers(true);
       setCustomers(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       addToast(err.message || 'Không tải được danh sách khách hàng', 'error');
@@ -469,7 +469,7 @@ export default function Orders() {
       {viewingOrder && (() => {
         const orderData = normalizeOrder(viewingOrder.order || viewingOrder);
         const linesData = (viewingOrder.lines || viewingOrder.OrderLines || []).map(normalizeLine);
-        const canManage = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+        const canManage = hasRole('MANAGER');
         const nextShip = getNextShippingStatus(orderData.shippingStatus);
         const showReturn = canManage && canMarkReturn(orderData.shippingStatus, orderData.status);
 
